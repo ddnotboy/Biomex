@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sol's RNG Biome Bot — Setup Tutorial</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&display=swap');
+
+:root {
+  --bg: #03070a;
+  --surface: #080f0c;
+  --card: #0a1410;
+  --border: #0f2a1a;
+  --border2: #1a4a2a;
+  --green: #3dff7a;
+  --green2: #1aaa44;
+  --green3: #0a5a22;
+  --text: #8abca0;
+  --muted: #2a5a3a;
+  --warn: #ffaa33;
+  --red: #ff4444;
+  --white: #e0ffe8;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 14px;
+  line-height: 1.7;
+  overflow-x: hidden;
+}
+
+/* Animated grid background */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(61,255,122,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(61,255,122,0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Scanlines */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg, transparent, transparent 3px,
+    rgba(0,0,0,0.15) 3px, rgba(0,0,0,0.15) 4px
+  );
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ── HEADER ── */
+header {
+  position: relative;
+  z-index: 10;
+  text-align: center;
+  padding: 5rem 2rem 4rem;
+  border-bottom: 1px solid var(--border2);
+  background: linear-gradient(180deg, rgba(61,255,122,0.04) 0%, transparent 100%);
+}
+
+.header-tag {
+  font-size: 0.7rem;
+  color: var(--green2);
+  letter-spacing: 0.5em;
+  text-transform: uppercase;
+  margin-bottom: 1rem;
+  animation: fadeup 0.6s ease both;
+}
+
+h1 {
+  font-family: 'Orbitron', monospace;
+  font-size: clamp(2rem, 6vw, 4rem);
+  font-weight: 900;
+  color: var(--white);
+  letter-spacing: 0.1em;
+  text-shadow: 0 0 60px rgba(61,255,122,0.3), 0 0 120px rgba(61,255,122,0.1);
+  animation: fadeup 0.6s 0.1s ease both;
+}
+
+h1 span { color: var(--green); }
+
+.header-sub {
+  margin-top: 1rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+  letter-spacing: 0.2em;
+  animation: fadeup 0.6s 0.2s ease both;
+}
+
+.header-line {
+  width: 120px;
+  height: 1px;
+  background: var(--green);
+  margin: 2rem auto 0;
+  box-shadow: 0 0 20px var(--green);
+  animation: expand 1s 0.5s ease both;
+}
+
+@keyframes expand { from { width: 0; } to { width: 120px; } }
+@keyframes fadeup { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+
+/* ── NAV ── */
+nav {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(3,7,10,0.95);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+  padding: 0.8rem 2rem;
+  display: flex;
+  gap: 0;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+nav a {
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 0.72rem;
+  letter-spacing: 0.2em;
+  padding: 0.4rem 1rem;
+  border-right: 1px solid var(--border);
+  transition: color 0.2s;
+}
+nav a:first-child { border-left: 1px solid var(--border); }
+nav a:hover { color: var(--green); }
+
+/* ── MAIN ── */
+main {
+  position: relative;
+  z-index: 10;
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 3rem 1.5rem 6rem;
+}
+
+/* ── STEP ── */
+.step {
+  margin: 2.5rem 0;
+  opacity: 0;
+  transform: translateY(20px);
+  animation: fadeup 0.5s ease forwards;
+}
+.step:nth-child(1) { animation-delay: 0.1s; }
+.step:nth-child(2) { animation-delay: 0.2s; }
+.step:nth-child(3) { animation-delay: 0.3s; }
+.step:nth-child(4) { animation-delay: 0.4s; }
+.step:nth-child(5) { animation-delay: 0.5s; }
+.step:nth-child(6) { animation-delay: 0.6s; }
+.step:nth-child(7) { animation-delay: 0.7s; }
+
+.step-inner {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--card);
+  overflow: hidden;
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+.step-inner:hover {
+  border-color: var(--border2);
+  box-shadow: 0 0 30px rgba(61,255,122,0.05);
+}
+
+.step-header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 1.5rem;
+  background: rgba(61,255,122,0.03);
+  border-bottom: 1px solid var(--border);
+}
+
+.step-num {
+  font-family: 'Orbitron', monospace;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--green);
+  background: var(--green3);
+  border: 1px solid var(--green2);
+  border-radius: 4px;
+  padding: 0.3rem 0.6rem;
+  letter-spacing: 0.1em;
+  white-space: nowrap;
+  box-shadow: 0 0 10px rgba(61,255,122,0.2);
+  flex-shrink: 0;
+}
+
+.step-title {
+  font-family: 'Orbitron', monospace;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--white);
+  letter-spacing: 0.08em;
+}
+
+.step-body {
+  padding: 1.4rem 1.5rem;
+}
+
+.step-body p { margin-bottom: 0.9rem; color: var(--text); }
+.step-body p:last-child { margin-bottom: 0; }
+
+ol, ul {
+  padding-left: 1.5rem;
+  margin: 0.5rem 0 0.9rem;
+}
+li { margin: 0.35rem 0; }
+
+/* Code blocks */
+.cmd {
+  background: #010305;
+  border: 1px solid var(--border2);
+  border-left: 3px solid var(--green);
+  border-radius: 5px;
+  padding: 0.9rem 1.1rem;
+  margin: 0.8rem 0;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.88rem;
+  color: var(--green);
+  position: relative;
+  overflow-x: auto;
+  white-space: pre;
+}
+
+.cmd .prompt { color: var(--muted); user-select: none; }
+
+/* Copy button */
+.cmd-wrap { position: relative; }
+.copy-btn {
+  position: absolute;
+  top: 8px; right: 8px;
+  background: var(--green3);
+  border: 1px solid var(--green2);
+  color: var(--green);
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.65rem;
+  letter-spacing: 0.1em;
+  padding: 3px 8px;
+  border-radius: 3px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.copy-btn:hover { background: var(--green2); color: #000; }
+
+code {
+  font-family: 'Share Tech Mono', monospace;
+  background: rgba(61,255,122,0.08);
+  border: 1px solid rgba(61,255,122,0.15);
+  color: var(--green);
+  padding: 0.1em 0.4em;
+  border-radius: 3px;
+  font-size: 0.88em;
+}
+
+/* Callouts */
+.tip {
+  background: rgba(61,255,122,0.05);
+  border: 1px solid rgba(61,255,122,0.15);
+  border-radius: 5px;
+  padding: 0.8rem 1rem;
+  margin: 0.8rem 0;
+  color: var(--green2);
+  font-size: 0.88rem;
+}
+.tip::before { content: "✓ "; color: var(--green); }
+
+.warn {
+  background: rgba(255,170,51,0.06);
+  border: 1px solid rgba(255,170,51,0.2);
+  border-radius: 5px;
+  padding: 0.8rem 1rem;
+  margin: 0.8rem 0;
+  color: var(--warn);
+  font-size: 0.88rem;
+}
+.warn::before { content: "⚠ "; }
+
+.danger {
+  background: rgba(255,68,68,0.06);
+  border: 1px solid rgba(255,68,68,0.2);
+  border-radius: 5px;
+  padding: 0.8rem 1rem;
+  margin: 0.8rem 0;
+  color: var(--red);
+  font-size: 0.88rem;
+}
+.danger::before { content: "! "; }
+
+/* Section divider */
+.section-title {
+  font-family: 'Orbitron', monospace;
+  font-size: 0.65rem;
+  color: var(--muted);
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  margin: 3rem 0 1.5rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.section-title::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+/* Requirements grid */
+.req-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 10px;
+  margin: 1rem 0;
+}
+.req-item {
+  background: #010305;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 0.8rem 1rem;
+  font-size: 0.82rem;
+  color: var(--text);
+  transition: border-color 0.2s;
+}
+.req-item:hover { border-color: var(--green2); }
+.req-item .req-name { color: var(--green); font-size: 0.9rem; margin-bottom: 0.2rem; }
+.req-item .req-desc { color: var(--muted); font-size: 0.75rem; }
+
+/* Feature list */
+.features {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 8px;
+  margin: 1rem 0;
+}
+.feature {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  font-size: 0.85rem;
+  color: var(--text);
+  padding: 0.5rem 0;
+}
+.feature::before { content: "▸"; color: var(--green); flex-shrink: 0; }
+
+/* Footer */
+footer {
+  position: relative;
+  z-index: 10;
+  text-align: center;
+  padding: 2rem;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 0.75rem;
+  letter-spacing: 0.2em;
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+  nav a { font-size: 0.65rem; padding: 0.4rem 0.6rem; }
+  .step-title { font-size: 0.8rem; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-tag">// SETUP GUIDE v1.0 //</div>
+  <h1>SOL'S RNG<br><span>BIOME BOT</span></h1>
+  <p class="header-sub">AUTO-JOIN · AUTO-ROLL · FULLY AUTOMATED</p>
+  <div class="header-line"></div>
+</header>
+
+<nav>
+  <a href="#requirements">REQUIREMENTS</a>
+  <a href="#python">PYTHON</a>
+  <a href="#libraries">LIBRARIES</a>
+  <a href="#discord">DISCORD BOT</a>
+  <a href="#channel">CHANNEL ID</a>
+  <a href="#run">RUN APP</a>
+  <a href="#tips">TIPS</a>
+</nav>
+
+<main>
+
+  <!-- What it does -->
+  <div id="requirements" class="section-title">WHAT THIS DOES</div>
+  <div class="features">
+    <div class="feature">Monitors Discord for biome alerts</div>
+    <div class="feature">Auto-joins the Roblox server instantly</div>
+    <div class="feature">Auto-clicks the Play button</div>
+    <div class="feature">Cooldown between joins (default 4 min)</div>
+    <div class="feature">Toggle individual biomes on/off</div>
+    <div class="feature">Sound alert when biome detected</div>
+    <div class="feature">Live log of all activity</div>
+    <div class="feature">Settings saved automatically</div>
+  </div>
+
+  <!-- Requirements -->
+  <div class="section-title">YOU WILL NEED</div>
+  <div class="req-grid">
+    <div class="req-item"><div class="req-name">Windows PC</div><div class="req-desc">Windows 10 or 11</div></div>
+    <div class="req-item"><div class="req-name">Python 3.10+</div><div class="req-desc">Free from python.org</div></div>
+    <div class="req-item"><div class="req-name">Discord Account</div><div class="req-desc">To create a bot</div></div>
+    <div class="req-item"><div class="req-name">Roblox Account</div><div class="req-desc">Logged in on your PC</div></div>
+    <div class="req-item"><div class="req-name">Biome Server Access</div><div class="req-desc">The Discord server with alerts</div></div>
+  </div>
+
+  <!-- STEP 1 -->
+  <div id="python" class="section-title">INSTALLATION</div>
+
+  <div class="step">
+    <div class="step-inner">
+      <div class="step-header">
+        <div class="step-num">STEP 01</div>
+        <div class="step-title">Install Python</div>
+      </div>
+      <div class="step-body">
+        <p>Download and install Python from <strong style="color:var(--white)">python.org/downloads</strong>. Get version 3.10 or newer.</p>
+        <div class="warn">During install, you MUST check <strong>"Add Python to PATH"</strong> before clicking Install Now. If you miss this, Python won't work from CMD.</div>
+        <p>Once installed, verify it worked by opening Command Prompt and typing:</p>
+        <div class="cmd-wrap">
+          <div class="cmd"><span class="prompt">C:\> </span>python --version</div>
+          <button class="copy-btn" onclick="copyCmd(this)">COPY</button>
+        </div>
+        <div class="tip">You should see something like <code>Python 3.12.0</code>. If you get an error, Python wasn't added to PATH — reinstall and check the box.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 2 -->
+  <div class="step">
+    <div class="step-inner">
+      <div class="step-header">
+        <div class="step-num">STEP 02</div>
+        <div class="step-title">Install Required Libraries</div>
+      </div>
+      <div class="step-body">
+        <p>Open <strong style="color:var(--white)">Command Prompt</strong> (press Win+R, type <code>cmd</code>, hit Enter) and paste this entire command:</p>
+        <div class="cmd-wrap">
+          <div class="cmd"><span class="prompt">C:\> </span>pip install PyQt6 discord.py requests pyautogui pillow pywin32 numpy</div>
+          <button class="copy-btn" onclick="copyCmd(this)">COPY</button>
+        </div>
+        <p>Wait for it to finish — it may take a minute or two. You'll see a bunch of text downloading. That's normal.</p>
+        <div class="tip">You only need to do this once. The libraries stay installed permanently.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 3 -->
+  <div id="discord" class="section-title">DISCORD BOT SETUP</div>
+
+  <div class="step">
+    <div class="step-inner">
+      <div class="step-header">
+        <div class="step-num">STEP 03</div>
+        <div class="step-title">Create a Discord Bot</div>
+      </div>
+      <div class="step-body">
+        <ol>
+          <li>Go to <strong style="color:var(--white)">discord.com/developers/applications</strong></li>
+          <li>Click <strong style="color:var(--white)">New Application</strong> — give it any name (e.g. "Biome Bot") and click Create</li>
+          <li>On the left sidebar, click <strong style="color:var(--white)">Bot</strong></li>
+          <li>Scroll down to <strong style="color:var(--white)">Privileged Gateway Intents</strong> and turn on <strong style="color:var(--white)">Message Content Intent</strong></li>
+          <li>Click <strong style="color:var(--white)">Reset Token</strong> then <strong style="color:var(--white)">Yes, do it!</strong></li>
+          <li>Copy the token that appears — paste it somewhere safe for now</li>
+        </ol>
+        <div class="danger">Never share your bot token with anyone. It's like a password. If you accidentally share it, go back and click Reset Token immediately.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 4 -->
+  <div class="step">
+    <div class="step-inner">
+      <div class="step-header">
+        <div class="step-num">STEP 04</div>
+        <div class="step-title">Invite the Bot to the Biome Server</div>
+      </div>
+      <div class="step-body">
+        <p>The bot needs to be in the Discord server that posts biome alerts so it can read the messages.</p>
+        <ol>
+          <li>In the Developer Portal, click <strong style="color:var(--white)">OAuth2</strong> on the left sidebar</li>
+          <li>Scroll down to find the <strong style="color:var(--white)">Scopes</strong> section and check <strong style="color:var(--white)">bot</strong></li>
+          <li>In the Bot Permissions section that appears, check <strong style="color:var(--white)">Read Messages / View Channels</strong></li>
+          <li>Scroll down and copy the generated URL</li>
+          <li>Open that URL in your browser, select the biome server, and click Authorize</li>
+        </ol>
+        <div class="tip">You need to already be a member of the biome Discord server. The bot needs to be in the same server as the biome alerts channel.</div>
+        <p>Alternatively, use this link — just replace <code>YOUR_CLIENT_ID</code> with your Application ID from the General Information page:</p>
+        <div class="cmd-wrap">
+          <div class="cmd">https://discord.com/oauth2/authorize?client_id=YOUR_CLIENT_ID&permissions=68608&scope=bot</div>
+          <button class="copy-btn" onclick="copyCmd(this)">COPY</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 5 -->
+  <div id="channel" class="section-title">FINDING YOUR CHANNEL ID</div>
+
+  <div class="step">
+    <div class="step-inner">
+      <div class="step-header">
+        <div class="step-num">STEP 05</div>
+        <div class="step-title">Get the Biome Alert Channel ID</div>
+      </div>
+      <div class="step-body">
+        <ol>
+          <li>Open Discord and go to <strong style="color:var(--white)">Settings → Advanced</strong></li>
+          <li>Turn on <strong style="color:var(--white)">Developer Mode</strong></li>
+          <li>Go to the biome alerts channel in the server</li>
+          <li>Right-click the channel name → <strong style="color:var(--white)">Copy Channel ID</strong></li>
+        </ol>
+        <p>You'll get a long number like <code>1234567890123456789</code> — save this for the next step.</p>
+        <div class="tip">You can add multiple channel IDs in the app by separating them with commas: <code>123456, 789012</code></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 6 -->
+  <div id="run" class="section-title">RUNNING THE APP</div>
+
+  <div class="step">
+    <div class="step-inner">
+      <div class="step-header">
+        <div class="step-num">STEP 06</div>
+        <div class="step-title">Run the App & Configure It</div>
+      </div>
+      <div class="step-body">
+        <p>Put <code>sols_app.py</code> somewhere easy to find (like your Desktop or Downloads). Open CMD in that folder by clicking the address bar in File Explorer and typing <code>cmd</code>, then run:</p>
+        <div class="cmd-wrap">
+          <div class="cmd"><span class="prompt">C:\> </span>python sols_app.py</div>
+          <button class="copy-btn" onclick="copyCmd(this)">COPY</button>
+        </div>
+        <p>The app will open. Now fill in your details:</p>
+        <ol>
+          <li>Paste your <strong style="color:var(--white)">Bot Token</strong> in the token field</li>
+          <li>Paste your <strong style="color:var(--white)">Channel ID</strong> in the channel field</li>
+          <li>Toggle which <strong style="color:var(--white)">biomes</strong> you want to join</li>
+          <li>Adjust the <strong style="color:var(--white)">cooldown</strong> (default 4 minutes between joins)</li>
+          <li>Click <strong style="color:var(--white)">▶ START</strong></li>
+        </ol>
+        <div class="tip">All your settings save automatically — next time you open the app everything will already be filled in.</div>
+        <div class="warn">Keep the app window open while it's running. You can minimize it but don't close it.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 7 -->
+  <div id="tips" class="section-title">TIPS & TROUBLESHOOTING</div>
+
+  <div class="step">
+    <div class="step-inner">
+      <div class="step-header">
+        <div class="step-num">TIPS</div>
+        <div class="step-title">Things to Know</div>
+      </div>
+      <div class="step-body">
+        <p style="color:var(--white); font-weight:bold;">Auto-click Play not working?</p>
+        <p>The bot looks for the green Play button in the bottom-left of your screen. Make sure Roblox is not minimized when it joins. Don't move your mouse while it's searching.</p>
+
+        <p style="color:var(--white); font-weight:bold; margin-top:1rem;">Emergency stop?</p>
+        <p>Move your mouse to the <strong style="color:var(--white)">very top-left corner</strong> of your screen to stop pyautogui immediately.</p>
+
+        <p style="color:var(--white); font-weight:bold; margin-top:1rem;">Bot not detecting biomes?</p>
+        <p>Make sure the bot is in the right server and the channel ID is correct. Check the LOG tab in the app to see what's happening in real time.</p>
+
+        <p style="color:var(--white); font-weight:bold; margin-top:1rem;">400 error when joining?</p>
+        <p>The server link may have expired. These links are time-limited. If it keeps happening, the biome server may be using a different link format.</p>
+
+        <div class="tip">The cooldown prevents the bot from trying to join multiple servers at once. 4 minutes is the default — lower it if biomes are short, raise it if you want fewer interruptions.</div>
+        <div class="warn">This bot uses a Discord bot account (not your personal account), so it's safe and won't risk your Discord account.</div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  SOL'S RNG BIOME BOT // SETUP GUIDE // FOR PERSONAL USE
+</footer>
+
+<script>
+function copyCmd(btn) {
+  const cmd = btn.previousElementSibling;
+  const text = cmd.innerText.replace(/^C:\\> /, '').trim();
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = 'COPIED!';
+    btn.style.background = 'var(--green2)';
+    btn.style.color = '#000';
+    setTimeout(() => {
+      btn.textContent = 'COPY';
+      btn.style.background = '';
+      btn.style.color = '';
+    }, 1500);
+  });
+}
+</script>
+
+</body>
+</html>
