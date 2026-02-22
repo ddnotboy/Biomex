@@ -1,0 +1,1 @@
+BIOMEX is a Sol's RNG automation tool that monitors Discord biome alert channels and automatically joins rare biome servers the moment they're posted. Features a full GUI with toggleable biomes, priority system to bypass cooldowns, auto-click Play button, and sound alerts. Built for Windows.
